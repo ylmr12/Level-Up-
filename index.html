@@ -1,0 +1,2079 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>LEVEL UP - UPC</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: radial-gradient(circle at 50% 0%, #311042 0%, #0f172a 55%, #020617 100%);
+    }
+    .pixel-font {
+      font-family: 'Press Start 2P', monospace;
+    }
+    .phone-frame {
+      box-shadow: 0 30px 70px -15px rgba(0, 0, 0, 0.9), 0 0 0 10px #1e293b, 0 0 0 12px #475569, 0 0 40px rgba(225, 29, 72, 0.25);
+    }
+    .glass-card {
+      background: linear-gradient(145deg, rgba(30, 41, 59, 0.85), rgba(15, 23, 42, 0.92));
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    }
+    .upc-gradient {
+      background: linear-gradient(135deg, #f43f5e 0%, #be123c 100%);
+    }
+    .pulse-ring {
+      animation: pulse-ring 2s infinite;
+    }
+    @keyframes pulse-ring {
+      0% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.65); }
+      70% { box-shadow: 0 0 0 12px rgba(244, 63, 94, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0); }
+    }
+    @keyframes monster-float {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-7px) scale(1.04); }
+    }
+    @keyframes player-breathe {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3px); }
+    }
+    @keyframes monster-hit {
+      0%, 100% { transform: translateX(0); filter: brightness(1); }
+      25% { transform: translateX(-10px); filter: brightness(2.4) saturate(2); }
+      75% { transform: translateX(10px); filter: brightness(2.4) saturate(2); }
+    }
+    @keyframes crit-shake {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      15% { transform: translate(-12px, -8px) scale(1.12); filter: brightness(3.2) hue-rotate(-35deg); }
+      35% { transform: translate(12px, 8px) scale(1.12); filter: brightness(2.8); }
+      55% { transform: translate(-9px, 5px) scale(1.06); }
+      75% { transform: translate(9px, -5px) scale(1.06); }
+    }
+    @keyframes float-dmg {
+      0% { opacity: 1; transform: translateY(0) scale(0.75); }
+      25% { opacity: 1; transform: translateY(-18px) scale(1.3); }
+      100% { opacity: 0; transform: translateY(-45px) scale(1); }
+    }
+    @keyframes slash-flash {
+      0% { opacity: 0; transform: scale(0.4) rotate(-25deg); }
+      40% { opacity: 1; transform: scale(1.2) rotate(0deg); }
+      100% { opacity: 0; transform: scale(1.5) rotate(15deg); }
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.25; transform: scale(0.8); }
+      50% { opacity: 0.95; transform: scale(1.25); }
+    }
+    @keyframes water-shimmer {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+    @keyframes zone-glow {
+      0%, 100% { box-shadow: inset 0 0 6px rgba(250, 204, 21, 0.5); }
+      50% { box-shadow: inset 0 0 14px rgba(250, 204, 21, 0.95); }
+    }
+    .monster-idle { animation: monster-float 2.4s ease-in-out infinite; }
+    .player-idle { animation: player-breathe 2s ease-in-out infinite; }
+    .monster-hit { animation: monster-hit 0.35s ease; }
+    .monster-crit { animation: crit-shake 0.55s ease; }
+    .floating-dmg { animation: float-dmg 1.25s ease-out forwards; }
+    .slash-fx { animation: slash-flash 0.45s ease-out forwards; }
+
+    /* Enhanced Isometric-Feel Campus Tile Map */
+    .rpg-map {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      border: 3px solid #334155;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #14532d;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.6), inset 0 0 20px rgba(0,0,0,0.4);
+    }
+    .tile {
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      user-select: none;
+    }
+    .tile-T {
+      background: radial-gradient(circle at 35% 35%, #166534, #052e16);
+      box-shadow: inset 0 -2px 3px rgba(0,0,0,0.5);
+    }
+    .tile-g {
+      background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+      border: 0.5px solid rgba(255,255,255,0.06);
+    }
+    .tile-p {
+      background: linear-gradient(135deg, #fde68a 0%, #d97706 160%);
+      box-shadow: inset 0 0 4px rgba(146, 64, 14, 0.35);
+    }
+    .tile-w {
+      background: linear-gradient(270deg, #0284c7, #38bdf8, #0369a1);
+      background-size: 200% 200%;
+      animation: water-shimmer 3s ease infinite;
+    }
+    .tile-b {
+      background: repeating-linear-gradient(90deg, #92400e, #92400e 4px, #78350f 4px, #78350f 6px);
+      border-top: 2px solid #f59e0b;
+      border-bottom: 2px solid #f59e0b;
+    }
+    .tile-z {
+      background: radial-gradient(circle, #f43f5e 0%, #881337 100%);
+      border: 1.5px solid #facc15;
+      animation: zone-glow 2s infinite;
+      border-radius: 4px;
+    }
+    .tile-z.lk {
+      background: radial-gradient(circle, #475569 0%, #1e293b 100%);
+      border-color: #64748b;
+      animation: none;
+    }
+    .entity {
+      position: absolute;
+      width: calc(100% / 12);
+      height: calc(100% / 9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: left 0.14s cubic-bezier(0.22, 1, 0.36, 1), top 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+      z-index: 5;
+    }
+    .sparkle-dot {
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      background: #fde047;
+      border-radius: 50%;
+      animation: twinkle 2.2s infinite ease-in-out;
+    }
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-3 text-slate-100">
+
+  <!-- Mobile App Container -->
+  <div class="phone-frame w-full max-w-[400px] h-[810px] bg-slate-950 rounded-[40px] overflow-hidden flex flex-col relative">
+
+    <!-- Top Header / HUD (Hidden on Login) -->
+    <header id="app-header" class="hidden p-4 pt-5 bg-gradient-to-b from-slate-900 to-slate-950 border-b border-slate-800/90 z-10">
+      <div class="flex items-center justify-between mb-2.5">
+        <div class="flex items-center gap-2.5">
+          <div class="relative w-11 h-11 rounded-2xl bg-gradient-to-br from-rose-500 to-amber-500 p-0.5 shadow-lg">
+            <div class="w-full h-full bg-slate-900 rounded-[14px] flex items-center justify-center overflow-hidden">
+              <div id="hud-avatar-svg"></div>
+            </div>
+            <span class="absolute -bottom-1 -right-1 bg-rose-600 border border-amber-300 text-[9px] font-extrabold px-1.5 rounded-md text-white shadow">
+              Nv.<span id="hud-level">12</span>
+            </span>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <h1 id="hud-avatar" class="text-sm font-bold text-white leading-tight">Gorra Roja</h1>
+              <span id="hud-rank" class="text-[9px] px-1.5 py-0.5 rounded-md bg-gradient-to-r from-rose-500/30 to-amber-500/30 border border-rose-500/40 text-amber-200 font-bold">Aprendiz</span>
+            </div>
+            <p id="hud-sede" class="text-[10px] text-slate-400">Sede San Miguel • Sem. 12</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button onclick="openValidatorModal()" title="Panel de Validadores" class="relative bg-slate-800/90 hover:bg-slate-700 border border-slate-700 px-2 py-1 rounded-full text-[10px] text-sky-300 font-bold shadow">
+            <i class="fa-solid fa-user-check"></i>
+            <span id="hud-pending" class="ml-0.5">0</span>
+          </button>
+          <div class="bg-amber-500/15 border border-amber-400/40 px-2.5 py-1 rounded-full flex items-center gap-1 shadow">
+            <i class="fa-solid fa-coins text-amber-400 text-[11px]"></i>
+            <span id="hud-coins" class="text-xs font-bold text-amber-300">120</span>
+          </div>
+          <div title="Límite diario saludable anti-adicción" class="bg-emerald-500/15 border border-emerald-400/40 px-2 py-1 rounded-full flex items-center gap-1 shadow">
+            <i class="fa-solid fa-heart-pulse text-emerald-400 text-[11px]"></i>
+            <span id="hud-daily" class="text-[11px] font-bold text-emerald-300">1/3</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- EXP Progress Bar -->
+      <div class="w-full bg-slate-800/90 h-2.5 rounded-full overflow-hidden p-0.5 border border-slate-700/60">
+        <div id="hud-xp-bar" class="bg-gradient-to-r from-rose-500 via-amber-400 to-yellow-300 h-full rounded-full transition-all duration-500" style="width: 42%"></div>
+      </div>
+      <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+        <span>EXP: <strong id="hud-xp" class="text-slate-200">420</strong> / 1000</span>
+        <span class="text-emerald-400 font-semibold"><i class="fa-solid fa-shield-halved mr-1"></i>Equilibrio Activo</span>
+      </div>
+    </header>
+
+    <!-- Main Dynamic Viewport -->
+    <main id="app-content" class="flex-1 overflow-y-auto p-4 space-y-4 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-900 via-slate-950 to-slate-950">
+      <!-- Views injected by JS -->
+    </main>
+
+    <!-- Bottom Navigation (Hidden on Login) -->
+    <nav id="app-nav" class="hidden bg-slate-950/95 backdrop-blur border-t border-slate-800 px-2 py-2.5 flex justify-around items-center">
+      <button onclick="switchTab('campus')" id="nav-campus" class="nav-btn flex flex-col items-center gap-1 text-rose-500">
+        <i class="fa-solid fa-map-location-dot text-base"></i>
+        <span class="text-[10px] font-semibold">Campus</span>
+      </button>
+      <button onclick="switchTab('bosses')" id="nav-bosses" class="nav-btn flex flex-col items-center gap-1 text-slate-500 hover:text-slate-300">
+        <i class="fa-solid fa-skull-crossbones text-base"></i>
+        <span class="text-[10px] font-semibold">Jefes</span>
+      </button>
+      <button onclick="switchTab('mind')" id="nav-mind" class="nav-btn flex flex-col items-center gap-1 text-slate-500 hover:text-slate-300">
+        <i class="fa-solid fa-brain text-base"></i>
+        <span class="text-[10px] font-semibold">Mente</span>
+      </button>
+      <button onclick="switchTab('progress')" id="nav-progress" class="nav-btn flex flex-col items-center gap-1 text-slate-500 hover:text-slate-300">
+        <i class="fa-solid fa-trophy text-base"></i>
+        <span class="text-[10px] font-semibold">Progreso</span>
+      </button>
+      <button onclick="switchTab('store')" id="nav-store" class="nav-btn flex flex-col items-center gap-1 text-slate-500 hover:text-slate-300">
+        <i class="fa-solid fa-store text-base"></i>
+        <span class="text-[10px] font-semibold">Tienda</span>
+      </button>
+    </nav>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden absolute top-24 left-4 right-4 bg-slate-900/95 backdrop-blur border border-amber-400/70 text-white p-3 rounded-2xl shadow-2xl z-50 text-xs flex items-center gap-2.5">
+      <i class="fa-solid fa-sparkles text-amber-400 text-base shrink-0"></i>
+      <span id="toast-msg"></span>
+    </div>
+
+  </div>
+
+  <script>
+    // --- HIGH-DETAIL HD SVG ARTWORK (HEROES, MONSTERS, MAP PROPS) ---
+    function heroSvg(size = 48, variant = "red") {
+      const palettes = {
+        red: { cap: "#e11d48", capDark: "#9f1239", jacket: "#e11d48", accent: "#fbbf24" },
+        blue: { cap: "#2563eb", capDark: "#1e3a8a", jacket: "#1d4ed8", accent: "#38bdf8" },
+        purple: { cap: "#7c3aed", capDark: "#4c1d95", jacket: "#6d28d9", accent: "#f472b6" }
+      };
+      const p = palettes[variant] || palettes.red;
+      return `<svg viewBox="0 0 64 64" width="${size}" height="${size}" class="overflow-visible">
+        <defs>
+          <radialGradient id="heroAura_${variant}" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="${p.accent}" stop-opacity="0.45"/>
+            <stop offset="100%" stop-color="${p.accent}" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <circle cx="32" cy="36" r="26" fill="url(#heroAura_${variant})"/>
+        <!-- Backpack -->
+        <rect x="14" y="28" width="10" height="18" rx="4" fill="#334155" stroke="#0f172a" stroke-width="2"/>
+        <!-- Legs -->
+        <rect x="23" y="45" width="7" height="12" rx="3" fill="#1e293b"/>
+        <rect x="34" y="45" width="7" height="12" rx="3" fill="#1e293b"/>
+        <!-- Sneakers -->
+        <rect x="21" y="54" width="10" height="5" rx="2.5" fill="#f8fafc"/>
+        <rect x="33" y="54" width="10" height="5" rx="2.5" fill="#f8fafc"/>
+        <!-- Hoodie Body -->
+        <path d="M20 28 C20 24, 44 24, 44 28 L46 46 L18 46 Z" fill="${p.jacket}" stroke="#0f172a" stroke-width="2"/>
+        <path d="M29 27 L35 27 L34 45 L30 45 Z" fill="#f8fafc"/>
+        <!-- UPC Badge -->
+        <circle cx="38" cy="33" r="3" fill="${p.accent}"/>
+        <!-- Head -->
+        <circle cx="32" cy="19" r="11" fill="#fed7aa" stroke="#0f172a" stroke-width="2"/>
+        <!-- Eyes -->
+        <circle cx="28" cy="19" r="2" fill="#0f172a"/>
+        <circle cx="36" cy="19" r="2" fill="#0f172a"/>
+        <circle cx="28.6" cy="18.3" r="0.7" fill="#fff"/>
+        <circle cx="36.6" cy="18.3" r="0.7" fill="#fff"/>
+        <!-- Smile -->
+        <path d="M29 23 Q32 25.5 35 23" stroke="#9a3412" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        <!-- Cap -->
+        <path d="M20 16 C20 8, 44 8, 44 16 Z" fill="${p.cap}" stroke="#0f172a" stroke-width="2"/>
+        <path d="M16 15 L36 15 L34 18 L15 17 Z" fill="${p.capDark}"/>
+        <!-- Energy Orb in Hand -->
+        <circle cx="49" cy="36" r="5" fill="${p.accent}" opacity="0.9"/>
+        <circle cx="49" cy="36" r="2.5" fill="#fff"/>
+      </svg>`;
+    }
+
+    function monsterSvg(spriteId, size = 84) {
+      const sprites = {
+        scroll_beetle: `<svg viewBox="0 0 80 80" width="${size}" height="${size}">
+          <defs>
+            <linearGradient id="beetleShell" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#1d4ed8"/>
+            </linearGradient>
+          </defs>
+          <!-- Antennae -->
+          <path d="M28 22 Q20 8 14 12" stroke="#38bdf8" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <path d="M52 22 Q60 8 66 12" stroke="#38bdf8" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <circle cx="14" cy="12" r="3" fill="#f43f5e"/><circle cx="66" cy="12" r="3" fill="#f43f5e"/>
+          <!-- Legs -->
+          <path d="M20 38 L8 32 L6 40" stroke="#0f172a" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <path d="M60 38 L72 32 L74 40" stroke="#0f172a" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <path d="M18 50 L6 52 L8 60" stroke="#0f172a" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <path d="M62 50 L74 52 L72 60" stroke="#0f172a" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <!-- Carapace -->
+          <ellipse cx="40" cy="44" rx="23" ry="25" fill="url(#beetleShell)" stroke="#0f172a" stroke-width="3"/>
+          <path d="M40 20 L40 68" stroke="#0f172a" stroke-width="2.5"/>
+          <!-- Glowing Phone Screen Eyes -->
+          <rect x="24" y="32" width="11" height="14" rx="3" fill="#0f172a"/>
+          <rect x="45" y="32" width="11" height="14" rx="3" fill="#0f172a"/>
+          <circle cx="30" cy="39" r="3.5" fill="#f43f5e"/><circle cx="50" cy="39" r="3.5" fill="#f43f5e"/>
+          <!-- Notification Badge -->
+          <circle cx="58" cy="24" r="8" fill="#ef4444" stroke="#fff" stroke-width="2"/>
+          <text x="58" y="27" font-size="9" font-weight="bold" fill="#fff" text-anchor="middle">99+</text>
+        </svg>`,
+
+        sloth_slime: `<svg viewBox="0 0 80 80" width="${size}" height="${size}">
+          <defs>
+            <radialGradient id="slimeGrad" cx="40%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#e879f9"/><stop offset="60%" stop-color="#9333ea"/><stop offset="100%" stop-color="#4c1d95"/>
+            </radialGradient>
+          </defs>
+          <path d="M14 62 Q10 34 32 24 Q40 16 48 24 Q70 34 66 62 Q40 70 14 62 Z" fill="url(#slimeGrad)" stroke="#2e1065" stroke-width="3"/>
+          <ellipse cx="30" cy="30" rx="6" ry="3" fill="#f5d0fe" opacity="0.6" transform="rotate(-20 30 30)"/>
+          <!-- Sleepy Eyes -->
+          <rect x="24" y="42" width="11" height="5" rx="2.5" fill="#fef08a"/>
+          <rect x="45" y="42" width="11" height="5" rx="2.5" fill="#fef08a"/>
+          <path d="M23 42 L36 42" stroke="#3b0764" stroke-width="3"/>
+          <path d="M44 42 L57 42" stroke="#3b0764" stroke-width="3"/>
+          <!-- Yawning Mouth -->
+          <ellipse cx="40" cy="54" rx="7" ry="5" fill="#2e1065"/>
+          <text x="60" y="22" font-size="11" font-weight="bold" fill="#e879f9">Zzz</text>
+        </svg>`,
+
+        fog_moth: `<svg viewBox="0 0 80 80" width="${size}" height="${size}">
+          <!-- Wings -->
+          <path d="M36 38 Q8 14 10 44 Q14 60 36 50 Z" fill="#64748b" stroke="#1e293b" stroke-width="2.5"/>
+          <path d="M44 38 Q72 14 70 44 Q66 60 44 50 Z" fill="#64748b" stroke="#1e293b" stroke-width="2.5"/>
+          <circle cx="21" cy="36" r="6" fill="#cbd5e1" opacity="0.5"/>
+          <circle cx="59" cy="36" r="6" fill="#cbd5e1" opacity="0.5"/>
+          <!-- Fuzzy Body -->
+          <ellipse cx="40" cy="44" rx="9" ry="18" fill="#334155" stroke="#0f172a" stroke-width="2.5"/>
+          <!-- Hypno Eyes -->
+          <circle cx="36" cy="34" r="4" fill="#facc15"/><circle cx="44" cy="34" r="4" fill="#facc15"/>
+          <circle cx="36" cy="34" r="1.5" fill="#0f172a"/><circle cx="44" cy="34" r="1.5" fill="#0f172a"/>
+          <!-- Feathered Antennae -->
+          <path d="M36 26 Q30 14 24 16" stroke="#facc15" stroke-width="2.5" fill="none"/>
+          <path d="M44 26 Q50 14 56 16" stroke="#facc15" stroke-width="2.5" fill="none"/>
+        </svg>`,
+
+        boss_hydra: `<svg viewBox="0 0 90 90" width="${size}" height="${size}">
+          <defs>
+            <linearGradient id="hydraSkin" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f43f5e"/><stop offset="100%" stop-color="#881337"/>
+            </linearGradient>
+          </defs>
+          <!-- 3 Necks & Heads -->
+          <path d="M30 50 Q16 32 18 20" stroke="#be123c" stroke-width="9" fill="none" stroke-linecap="round"/>
+          <path d="M60 50 Q74 32 72 20" stroke="#be123c" stroke-width="9" fill="none" stroke-linecap="round"/>
+          <path d="M45 48 L45 16" stroke="#e11d48" stroke-width="11" fill="none" stroke-linecap="round"/>
+          <!-- Left Head -->
+          <circle cx="18" cy="18" r="9" fill="url(#hydraSkin)" stroke="#4c0519" stroke-width="2"/>
+          <circle cx="16" cy="17" r="2" fill="#fef08a"/>
+          <!-- Right Head -->
+          <circle cx="72" cy="18" r="9" fill="url(#hydraSkin)" stroke="#4c0519" stroke-width="2"/>
+          <circle cx="74" cy="17" r="2" fill="#fef08a"/>
+          <!-- Center Boss Head -->
+          <ellipse cx="45" cy="15" rx="12" ry="10" fill="url(#hydraSkin)" stroke="#4c0519" stroke-width="2.5"/>
+          <polygon points="35,8 32,1 40,6" fill="#fbbf24"/>
+          <polygon points="55,8 58,1 50,6" fill="#fbbf24"/>
+          <circle cx="41" cy="14" r="2.5" fill="#fef08a"/><circle cx="49" cy="14" r="2.5" fill="#fef08a"/>
+          <!-- Armored Torso -->
+          <ellipse cx="45" cy="60" rx="24" ry="20" fill="url(#hydraSkin)" stroke="#4c0519" stroke-width="3"/>
+          <path d="M32 54 Q45 64 58 54 Q55 72 45 75 Q35 72 32 54 Z" fill="#fda4af"/>
+        </svg>`,
+
+        boss_spider: `<svg viewBox="0 0 90 90" width="${size}" height="${size}">
+          <!-- Cyber Legs -->
+          <path d="M30 42 L10 24 L4 44" stroke="#f43f5e" stroke-width="4" fill="none" stroke-linejoin="round"/>
+          <path d="M60 42 L80 24 L86 44" stroke="#f43f5e" stroke-width="4" fill="none" stroke-linejoin="round"/>
+          <path d="M28 52 L8 50 L6 70" stroke="#38bdf8" stroke-width="4" fill="none" stroke-linejoin="round"/>
+          <path d="M62 52 L82 50 L84 70" stroke="#38bdf8" stroke-width="4" fill="none" stroke-linejoin="round"/>
+          <!-- Abdomen & Head -->
+          <circle cx="45" cy="46" r="21" fill="#18181b" stroke="#38bdf8" stroke-width="2.5"/>
+          <!-- Wi-Fi Signal Crest -->
+          <path d="M35 28 Q45 20 55 28" stroke="#38bdf8" stroke-width="2.5" fill="none"/>
+          <path d="M39 33 Q45 28 51 33" stroke="#38bdf8" stroke-width="2.5" fill="none"/>
+          <!-- 4 Glowing Eyes -->
+          <circle cx="36" cy="44" r="3" fill="#f43f5e"/><circle cx="54" cy="44" r="3" fill="#f43f5e"/>
+          <circle cx="42" cy="46" r="2.5" fill="#38bdf8"/><circle cx="48" cy="46" r="2.5" fill="#38bdf8"/>
+          <!-- Fangs -->
+          <polygon points="39,56 42,65 44,56" fill="#f8fafc"/>
+          <polygon points="46,56 48,65 51,56" fill="#f8fafc"/>
+        </svg>`,
+
+        boss_cactus: `<svg viewBox="0 0 90 90" width="${size}" height="${size}">
+          <!-- Pot -->
+          <polygon points="28,68 62,68 57,84 33,84" fill="#b45309" stroke="#451a03" stroke-width="2.5"/>
+          <rect x="25" y="64" width="40" height="6" rx="2" fill="#d97706"/>
+          <!-- Cactus Arms & Body -->
+          <path d="M33 44 L20 44 L20 28" stroke="#16a34a" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M57 48 L70 48 L70 32" stroke="#16a34a" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="33" y="16" width="24" height="50" rx="12" fill="#15803d" stroke="#052e16" stroke-width="2.5"/>
+          <!-- Angry Flower Crown -->
+          <circle cx="45" cy="13" r="6" fill="#f43f5e"/>
+          <circle cx="45" cy="13" r="2.5" fill="#facc15"/>
+          <!-- Angry Eyes -->
+          <path d="M37 32 L43 35" stroke="#052e16" stroke-width="3" stroke-linecap="round"/>
+          <path d="M53 32 L47 35" stroke="#052e16" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="40" cy="37" r="2.5" fill="#fef08a"/><circle cx="50" cy="37" r="2.5" fill="#fef08a"/>
+        </svg>`,
+
+        boss_kraken: `<svg viewBox="0 0 90 90" width="${size}" height="${size}">
+          <!-- Tentacles -->
+          <path d="M26 54 Q12 68 18 80" stroke="#0284c7" stroke-width="7" fill="none" stroke-linecap="round"/>
+          <path d="M38 58 Q32 74 36 84" stroke="#0369a1" stroke-width="7" fill="none" stroke-linecap="round"/>
+          <path d="M52 58 Q58 74 54 84" stroke="#0369a1" stroke-width="7" fill="none" stroke-linecap="round"/>
+          <path d="M64 54 Q78 68 72 80" stroke="#0284c7" stroke-width="7" fill="none" stroke-linecap="round"/>
+          <!-- Mantle Head -->
+          <path d="M24 46 C20 12, 70 12, 66 46 Q45 58 24 46 Z" fill="#0ea5e9" stroke="#0c4a6e" stroke-width="3"/>
+          <circle cx="36" cy="38" r="5" fill="#fef08a"/><circle cx="54" cy="38" r="5" fill="#fef08a"/>
+          <circle cx="36" cy="38" r="2" fill="#0f172a"/><circle cx="54" cy="38" r="2" fill="#0f172a"/>
+        </svg>`,
+
+        boss_golem: `<svg viewBox="0 0 90 90" width="${size}" height="${size}">
+          <!-- Stone Arms -->
+          <rect x="10" y="32" width="14" height="36" rx="5" fill="#475569" stroke="#0f172a" stroke-width="2.5"/>
+          <rect x="66" y="32" width="14" height="36" rx="5" fill="#475569" stroke="#0f172a" stroke-width="2.5"/>
+          <!-- Torso -->
+          <polygon points="24,26 66,26 60,68 30,68" fill="#64748b" stroke="#0f172a" stroke-width="3"/>
+          <!-- Head -->
+          <rect x="33" y="10" width="24" height="16" rx="4" fill="#94a3b8" stroke="#0f172a" stroke-width="2.5"/>
+          <rect x="37" y="16" width="16" height="4" rx="2" fill="#ef4444"/>
+          <!-- Glowing Rune Core -->
+          <polygon points="45,36 54,46 45,56 36,46" fill="#f59e0b" stroke="#fef08a" stroke-width="2"/>
+        </svg>`,
+
+        boss_kitsune: `<svg viewBox="0 0 90 90" width="${size}" height="${size}">
+          <!-- Spectral Tails -->
+          <path d="M30 62 Q6 44 16 24 Q28 38 34 56 Z" fill="#fb923c" stroke="#7c2d12" stroke-width="2"/>
+          <path d="M60 62 Q84 44 74 24 Q62 38 56 56 Z" fill="#fb923c" stroke="#7c2d12" stroke-width="2"/>
+          <!-- Ears -->
+          <polygon points="26,30 22,8 38,22" fill="#ea580c" stroke="#431407" stroke-width="2"/>
+          <polygon points="64,30 68,8 52,22" fill="#ea580c" stroke="#431407" stroke-width="2"/>
+          <!-- Fox Mask Head -->
+          <polygon points="24,32 45,20 66,32 58,54 45,60 32,54" fill="#f97316" stroke="#431407" stroke-width="2.5"/>
+          <polygon points="32,54 45,60 58,54 45,45" fill="#fff7ed"/>
+          <circle cx="37" cy="38" r="3" fill="#38bdf8"/><circle cx="53" cy="38" r="3" fill="#38bdf8"/>
+        </svg>`
+      };
+      return sprites[spriteId] || sprites.scroll_beetle;
+    }
+
+    function zoneBuildingSvg(zoneId, locked) {
+      if (locked) {
+        return `<div class="w-full h-full flex items-center justify-center text-slate-300 text-[11px]"><i class="fa-solid fa-lock"></i></div>`;
+      }
+      const icons = {
+        1: `<svg viewBox="0 0 24 24" class="w-5 h-5"><polygon points="12,2 22,9 2,9" fill="#fef08a"/><rect x="4" y="9" width="16" height="12" fill="#fff"/><text x="12" y="18" font-size="9" font-weight="bold" fill="#be123c" text-anchor="middle">∑</text></svg>`,
+        2: `<svg viewBox="0 0 24 24" class="w-5 h-5"><circle cx="12" cy="12" r="9" fill="#fde047"/><circle cx="9" cy="10" r="1.8" fill="#e11d48"/><circle cx="15" cy="10" r="1.8" fill="#2563eb"/><circle cx="12" cy="15" r="1.8" fill="#16a34a"/></svg>`,
+        3: `<svg viewBox="0 0 24 24" class="w-5 h-5"><rect x="3" y="9" width="4" height="6" rx="1" fill="#fef08a"/><rect x="17" y="9" width="4" height="6" rx="1" fill="#fef08a"/><rect x="7" y="11" width="10" height="2" fill="#fff"/></svg>`,
+        4: `<svg viewBox="0 0 24 24" class="w-5 h-5"><polygon points="12,2 22,8 2,8" fill="#facc15"/><rect x="5" y="8" width="3" height="11" fill="#fff"/><rect x="10.5" y="8" width="3" height="11" fill="#fff"/><rect x="16" y="8" width="3" height="11" fill="#fff"/><rect x="3" y="19" width="18" height="2.5" fill="#fde047"/></svg>`,
+        5: `<svg viewBox="0 0 24 24" class="w-5 h-5"><path d="M9 17 H15 V19 H9 Z" fill="#fef08a"/><path d="M12 3 A6 6 0 0 1 16 14 L15 16 H9 L8 14 A6 6 0 0 1 12 3 Z" fill="#38bdf8"/></svg>`,
+        6: `<svg viewBox="0 0 24 24" class="w-5 h-5"><polygon points="12,2 23,9 1,9" fill="#facc15"/><rect x="3" y="9" width="18" height="12" fill="#fff"/><rect x="10" y="13" width="4" height="8" fill="#be123c"/></svg>`
+      };
+      return icons[zoneId] || "";
+    }
+
+    // --- RPG SKILLS & CRITICAL HIT SYSTEM ---
+    const BATTLE_SKILLS = [
+      {
+        id: "pomodoro",
+        name: "Tajo Pomodoro",
+        type: "Planificación",
+        enCost: 0,
+        baseDmg: 28,
+        critBonus: 0.15,
+        icon: "⏱️",
+        desc: "Ataque ágil de 25 min. Recarga +25% Energía.",
+        isBasic: true
+      },
+      {
+        id: "retrieval",
+        name: "Impacto Recuperación",
+        type: "Memoria de trabajo",
+        enCost: 30,
+        baseDmg: 44,
+        critBonus: 0.25,
+        icon: "🧠",
+        desc: "Daño alto evocando conceptos sin mirar apuntes."
+      },
+      {
+        id: "zen_shield",
+        name: "Escudo Zen",
+        type: "Autorregulación",
+        enCost: 25,
+        baseDmg: 15,
+        critBonus: 0.10,
+        healHp: 25,
+        shield: true,
+        icon: "🛡️",
+        desc: "Cura +25% HP y bloquea el siguiente ataque enemigo."
+      },
+      {
+        id: "hyperfocus",
+        name: "Ultrainstinto Enfoque",
+        type: "Control de distracciones",
+        enCost: 60,
+        baseDmg: 68,
+        critBonus: 0.45,
+        icon: "⚡",
+        desc: "Golpe definitivo con altísima probabilidad de CRÍTICO."
+      }
+    ];
+
+    // --- DATA & CATALOGS ---
+    const SEDES = ["Sede Villa", "Sede San Isidro", "Sede Monterrico", "Sede San Miguel"];
+    const CARRERAS = [
+      "⚙️ Ingeniería de Software",
+      "🏢 Administración",
+      "📊 Administración y Ciencia de Datos",
+      "💰 Administración y Finanzas",
+      "📣 Administración y Marketing",
+      "⚽ Administración y Negocios del Deporte",
+      "💻 Administración y Negocios Digitales",
+      "🧠 Psicología",
+      "⚖️ Derecho",
+      "🎬 Comunicación",
+      "📐 Arquitectura",
+      "Otra carrera UPC"
+    ];
+    const INTERESES = {
+      "Música": "musica",
+      "Deporte y fitness": "fitness",
+      "Arte": "arte",
+      "Tecnología": "tec",
+      "Estudio": "estudio",
+      "Lectura": "lectura"
+    };
+
+    const CHALLENGES = {
+      math: {
+        t: "Matemática Viva",
+        sk: "Memoria de trabajo",
+        e: "🧮",
+        smart: "Resolver la ecuación asignada en 20 min en una hoja en blanco sin usar calculadora.",
+        txt: "Resuelve esta ecuación en una hoja en blanco y sube la foto con el problema resuelto."
+      },
+      musica: {
+        t: "Sesión de Música",
+        sk: "Autorregulación",
+        e: "🎵",
+        smart: "Practicar o tocar 30 segundos de una pieza musical como pausa activa consciente.",
+        txt: "Toca 30 segundos de una canción y sube la evidencia."
+      },
+      fitness: {
+        t: "Desafío Fitness",
+        sk: "Control de impulsos",
+        e: "🏃",
+        smart: "Completar 10 minutos de actividad física para oxigenar la mente entre bloques de estudio.",
+        txt: "Haz 10 minutos de actividad física y sube una foto de tu progreso."
+      },
+      arte: {
+        t: "Plan en Dibujo",
+        sk: "Planificación",
+        e: "🎨",
+        smart: "Bocetar visualmente el horario de mañana en 15 min identificando bloques de enfoque.",
+        txt: "Dibuja tu horario de mañana en una hoja y sube la foto."
+      },
+      tec: {
+        t: "Alarmas Inteligentes",
+        sk: "Memoria de trabajo",
+        e: "💡",
+        smart: "Configurar recordatorios escalonados para las 3 próximas entregas académicas.",
+        txt: "Crea recordatorios en tu celular para tus 3 próximas entregas y sube la captura."
+      },
+      estudio: {
+        t: "Mesa de Estudio",
+        sk: "Organización",
+        e: "📚",
+        smart: "Despejar el escritorio en 5 min dejando solo los materiales del curso actual.",
+        txt: "Ordena tu espacio de estudio y sube una foto de tu escritorio."
+      },
+      lectura: {
+        t: "Lectura sin Celular",
+        sk: "Control de distracciones",
+        e: "📖",
+        smart: "Leer 5 páginas continuas aplicando práctica de recuperación al finalizar.",
+        txt: "Lee 5 páginas con el celular fuera de la vista y sube la foto del libro."
+      }
+    };
+
+    const ZONES = {
+      1: { n: "Matemática Viva", min: 10, max: 12, e: "🧮", k: "math" },
+      2: { n: "Reto Creativo", min: 11, max: 13, e: "🎨", k: "arte" },
+      3: { n: "Desafío Fitness", min: 12, max: 14, e: "🏃", k: "fitness" },
+      4: { n: "Biblioteca del Saber", min: 13, max: 15, e: "📚", k: "estudio" },
+      5: { n: "Innovación UPC", min: 13, max: 16, e: "💡", k: "tec" },
+      6: { n: "Campus Principal", min: 15, max: null, e: "🏛️", k: "musica" }
+    };
+
+    const MAP_GRID = [
+      "TTTTTTTTTTTT",
+      "Tg1gggpg2gTT",
+      "TgggggpggggT",
+      "TpppppppppgT",
+      "TwwwwwbwwwwT",
+      "Tg3gggpg4ggT",
+      "TgggggpggggT",
+      "Tg5gggpggg6T",
+      "TTTTTTTTTTTT"
+    ];
+
+    const NPCS = [
+      { x: 4, y: 2, e: "🧑‍🏫", n: "Mentor Lucho", t: ["¡Hola! Soy el mentor del campus.", "Si usas una habilidad que coincida con la debilidad del monstruo, ¡aseguras GOLPE CRÍTICO x2!", "Sube tu Autoconciencia en la pestaña Mente para ganar más probabilidad de Crítico."] },
+      { x: 2, y: 3, e: "🧑‍🎓", n: "Rosa", t: ["Los Monstruos Jefes rotan cada semana.", "Usa 'Tajo Pomodoro' para recargar tu Energía de Enfoque (EN) y lanzar 'Ultrainstinto'."] },
+      { x: 8, y: 6, e: "☕", n: "Cafetería UPC", gift: true, t: ["¡Bienvenido a la cafetería!", "Toma un cafecito: restaura HP y +50% Energía de Enfoque en batalla."] }
+    ];
+
+    const WILD_DISTRACTIONS = [
+      {
+        n: "Escarabajo del Scroll",
+        type: "Bicho Digital • Nivel Salvaje",
+        weakness: "Control de distracciones",
+        sprite: "scroll_beetle",
+        cry: "¡Bzzzt! ¡Mira un reel más antes de estudiar!"
+      },
+      {
+        n: "Babosa de la Pereza",
+        type: "Bicho Somnoliento • Nivel Salvaje",
+        weakness: "Planificación",
+        sprite: "sloth_slime",
+        cry: "Zzz... deja esa tarea para mañana..."
+      },
+      {
+        n: "Polilla de la Niebla Mental",
+        type: "Bicho Disperso • Nivel Salvaje",
+        weakness: "Memoria de trabajo",
+        sprite: "fog_moth",
+        cry: "¡Flap, flap! ¿Qué estabas leyendo hace 2 minutos?"
+      }
+    ];
+
+    const QUIZ_BATTLE = [
+      ["Tienes 3 entregas y 1 día. ¿Qué haces primero?", ["Ordeno por fecha y peso", "Empiezo por la más fácil", "Duermo"], 0],
+      ["Para no olvidar una fecha de examen:", ["La repito en la cabeza", "La anoto y pongo alarma", "Confío en la suerte"], 1],
+      ["Llega una notificación mientras estudias:", ["La abro un momento", "Activo el modo concentración", "Respondo a todos"], 1],
+      ["Una tarea grande te abruma:", ["La divido en pasos pequeños", "La dejo para después", "La copio"], 0],
+      ["Antes de un examen, lo que más ayuda:", ["Dormir bien y repasar con plan", "Desvelarte", "No repasar"], 0],
+      ["Tu espacio de estudio está desordenado:", ["Estudio igual", "Lo ordeno 5 minutos", "Cambio de curso"], 1]
+    ];
+
+    const BOSSES = [
+      {
+        name: "Hidra de los Pendientes",
+        lvl: 10,
+        hp: 150,
+        sprite: "boss_hydra",
+        skill: "Planificación",
+        desc: "Monstruo de 3 cabezas que multiplica tus tareas sin terminar.",
+        evidence: "Encuentra la biblioteca de tu sede y toma una foto real de tu zona de estudio."
+      },
+      {
+        name: "Tarántula Wi-Fi",
+        lvl: 15,
+        hp: 170,
+        sprite: "boss_spider",
+        skill: "Control de distracciones",
+        desc: "Teje redes de notificaciones para atrapar tu atención.",
+        evidence: "Toma una foto de tu escritorio ordenado, sin el celular a la vista."
+      },
+      {
+        name: "Cactus del Agobio",
+        lvl: 20,
+        hp: 190,
+        sprite: "boss_cactus",
+        skill: "Autorregulación",
+        desc: "Lanza espinas de estrés cuando no priorizas tus metas.",
+        evidence: "Foto de tu lista de 3 prioridades de hoy, escrita a mano."
+      },
+      {
+        name: "Kraken de la Amnesia",
+        lvl: 25,
+        hp: 210,
+        sprite: "boss_kraken",
+        skill: "Memoria de trabajo",
+        desc: "Envuelve en tinta oscura los conceptos que no repasas.",
+        evidence: "Escribe de memoria los pasos de un procedimiento de tu carrera y sube la foto."
+      },
+      {
+        name: "Gólem del Desorden",
+        lvl: 30,
+        hp: 230,
+        sprite: "boss_golem",
+        skill: "Planificación",
+        desc: "Gigante formado por archivos sueltos y apuntes perdidos.",
+        evidence: "Foto de tus archivos de ciclo ordenados por curso."
+      },
+      {
+        name: "Kitsune del Ruido",
+        lvl: 35,
+        hp: 250,
+        sprite: "boss_kitsune",
+        skill: "Control de distracciones",
+        desc: "Zorro espectral que distorsiona la concentración en equipo.",
+        evidence: "Encuentra la cabina de audio UPC y toma una foto real para demostrarlo."
+      }
+    ];
+
+    const SHOP_ITEMS = [
+      ["Café Americano / Descuento Cafetería", 60, "☕", "Cualquier sede UPC"],
+      ["Lapicero Oficial UPC", 25, "🖊️", "Librería Campus"],
+      ["Libretita UPC", 35, "📓", "Librería Campus"],
+      ["Llavero Oficial UPC", 40, "🔑", "Tienda UPC"],
+      ["Prioridad en un Trámite", 200, "⚡", "Secretaría Académica"],
+      ["Crédito Extracurricular", 300, "🎓", "Vida Universitaria UPC"]
+    ];
+
+    const LOGROS_LIST = [
+      { id: 0, title: "Primer Registro", desc: "Creaste tu perfil estudiantil en Level UP UPC.", icon: "fa-id-card" },
+      { id: 1, title: "Primera Evidencia", desc: "Validaste tu primera misión con foto real.", icon: "fa-camera" },
+      { id: 2, title: "Subiste de Nivel", desc: "Alcanzaste un nuevo nivel académico RPG.", icon: "fa-angles-up" },
+      { id: 3, title: "Mente Consciente", desc: "Registraste una reflexión en tu bitácora de metacognición.", icon: "fa-brain" },
+      { id: 4, title: "Exterminador de Monstruos", desc: "Derrotaste a un Jefe Monstruo del campus.", icon: "fa-dragon" },
+      { id: 5, title: "Canje en Tienda UPC", desc: "Obtuviste una recompensa real con tus UPC Points.", icon: "fa-bag-shopping" },
+      { id: 6, title: "Golpe Maestro Crítico", desc: "Ejecutaste un golpe crítico x2 explotando la debilidad del enemigo.", icon: "fa-bolt" },
+      { id: 7, title: "Explorador del Mapa", desc: "Recorriste las zonas de aprendizaje del campus.", icon: "fa-compass" }
+    ];
+
+    // --- APPLICATION STATE ---
+    const state = {
+      screen: "login",
+      tab: "campus",
+      campusMode: "map",
+      user: {
+        email: "u202412345@upc.edu.pe",
+        nombre: "Alex",
+        apellido: "Quispe",
+        sede: "Sede San Miguel",
+        carrera: "⚙️ Ingeniería de Software",
+        avatar: "Gorra Roja",
+        heroVariant: "red",
+        ints: ["Música", "Estudio"]
+      },
+      lvl: 12,
+      exp: 420,
+      pts: 120,
+      week: 12,
+      dailyCompleted: 1,
+      dailyLimit: 3,
+      cafe: 2,
+      pos: [6, 3],
+      dir: [0, 1],
+      mapDialogue: "Muévete con WASD o las flechas. Explora las zonas iluminadas del campus o enfrenta monstruos.",
+      activeNpc: null,
+      npcStep: 0,
+      selectedChallengeKey: null,
+      mathEquation: null,
+      selectedTechnique: "Práctica de Recuperación",
+      timerSeconds: 1200,
+      timerRunning: false,
+      timerInterval: null,
+      captureTask: null,
+      photoDataUrl: null,
+      facingMode: "environment",
+      pendingValidations: [],
+      bag: [],
+      logros: new Set([0, 7]),
+      battle: null,
+      mood: "Enfocado",
+      execSkills: {
+        autogestion: 74,
+        autoconciencia: 68,
+        inhibicion: 80,
+        liderazgo: 62
+      },
+      reflections: [
+        { date: "Hoy", learned: "Dividir problemas complejos en funciones pequeñas reduce mi bloqueo mental.", improve: "Dejar el celular en la mochila durante bloques de 25 min." }
+      ],
+      weeklyStats: [
+        { day: "Lun", sessions: 2 },
+        { day: "Mar", sessions: 3 },
+        { day: "Mié", sessions: 1 },
+        { day: "Jue", sessions: 2 },
+        { day: "Vie", sessions: 3 },
+        { day: "Sáb", sessions: 1 },
+        { day: "Dom", sessions: 0 }
+      ]
+    };
+
+    const getRank = l => l >= 20 ? "Maestro UPC" : l >= 15 ? "Explorador" : l >= 10 ? "Aprendiz" : "Novato";
+    const genEquation = () => {
+      const p = 1 + Math.floor(Math.random() * 7);
+      const q = p + 1 + Math.floor(Math.random() * 5);
+      return `x² − ${p + q}x + ${p * q} = 0`;
+    };
+
+    const getBaseCritRate = () => Math.min(0.50, Math.round(state.execSkills.autoconciencia * 0.3) / 100);
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      document.getElementById("toast-msg").innerText = msg;
+      t.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add("hidden"), 3200);
+    }
+
+    function updateHUD() {
+      const header = document.getElementById("app-header");
+      const nav = document.getElementById("app-nav");
+      if (state.screen === "login") {
+        header.classList.add("hidden");
+        nav.classList.add("hidden");
+        return;
+      }
+      header.classList.remove("hidden");
+      nav.classList.remove("hidden");
+
+      document.getElementById("hud-avatar-svg").innerHTML = heroSvg(36, state.user.heroVariant);
+      document.getElementById("hud-level").innerText = state.lvl;
+      document.getElementById("hud-avatar").innerText = state.user.avatar;
+      document.getElementById("hud-rank").innerText = getRank(state.lvl);
+      document.getElementById("hud-sede").innerText = `${state.user.sede} • Sem. ${state.week}`;
+      document.getElementById("hud-coins").innerText = state.pts;
+      document.getElementById("hud-daily").innerText = `${state.dailyCompleted}/${state.dailyLimit}`;
+      document.getElementById("hud-pending").innerText = state.pendingValidations.length;
+      document.getElementById("hud-xp").innerText = state.exp;
+      document.getElementById("hud-xp-bar").style.width = `${Math.min(100, (state.exp / 1000) * 100)}%`;
+
+      document.querySelectorAll(".nav-btn").forEach(b => {
+        b.classList.remove("text-rose-500");
+        b.classList.add("text-slate-500");
+      });
+      const activeNav = document.getElementById(`nav-${state.tab}`);
+      if (activeNav) {
+        activeNav.classList.remove("text-slate-500");
+        activeNav.classList.add("text-rose-500");
+      }
+    }
+
+    function switchTab(tab) {
+      clearInterval(state.timerInterval);
+      state.timerRunning = false;
+      state.tab = tab;
+      state.screen = "main";
+      render();
+    }
+
+    // --- LOGIN SCREEN ---
+    function renderLogin() {
+      const variants = [
+        { id: "red", label: "Clásico UPC" },
+        { id: "blue", label: "Ciber Azul" },
+        { id: "purple", label: "Místico" }
+      ];
+      return `
+        <div class="space-y-4 pb-4">
+          <div class="text-center pt-1 relative">
+            <div class="inline-flex items-center gap-2 bg-gradient-to-r from-rose-600 to-amber-500 text-white px-3.5 py-1 rounded-full text-xs font-extrabold tracking-wider shadow-lg mb-2">
+              <span>UPC CAMPUS RPG</span>
+              <span>✨</span>
+            </div>
+            <h1 class="pixel-font text-base text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-yellow-200 to-rose-400 drop-shadow">LEVEL UP - UPC</h1>
+            <p class="text-xs text-slate-400 mt-1">Aprende. Juega. Avanza en tu campus.</p>
+          </div>
+
+          <div class="glass-card p-4 rounded-3xl space-y-3">
+            <!-- Hero Preview Card -->
+            <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-3 flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="player-idle">${heroSvg(54, state.user.heroVariant)}</div>
+                <div>
+                  <span class="text-[10px] text-amber-400 font-bold uppercase block">Aspecto de Héroe</span>
+                  <div class="flex gap-1.5 mt-1">
+                    ${variants.map(v => `
+                      <button type="button" onclick="state.user.heroVariant='${v.id}';render()" class="px-2 py-0.5 rounded-md text-[10px] font-bold border ${
+                        state.user.heroVariant === v.id ? "bg-rose-600 border-amber-300 text-white" : "bg-slate-900 border-slate-700 text-slate-400"
+                      }">${v.label}</button>
+                    `).join("")}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-bold text-amber-300 mb-1">1. Correo Institucional</label>
+              <input id="reg-email" type="email" value="${state.user.email}" placeholder="u202412345@upc.edu.pe"
+                class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-rose-500" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[11px] font-bold text-amber-300 mb-1">Nombre</label>
+                <input id="reg-nombre" type="text" value="${state.user.nombre}"
+                  class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-rose-500" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-amber-300 mb-1">Apellido</label>
+                <input id="reg-apellido" type="text" value="${state.user.apellido}"
+                  class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-rose-500" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-bold text-amber-300 mb-1">2. Sede y Carrera Actual</label>
+              <select id="reg-sede" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white mb-2">
+                ${SEDES.map(s => `<option ${s === state.user.sede ? "selected" : ""}>${s}</option>`).join("")}
+              </select>
+              <select id="reg-carrera" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+                ${CARRERAS.map(c => `<option ${c === state.user.carrera ? "selected" : ""}>${c}</option>`).join("")}
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-bold text-amber-300 mb-1">Tus Intereses (Personaliza tus retos)</label>
+              <div class="flex flex-wrap gap-1.5">
+                ${Object.keys(INTERESES).map(k => {
+                  const active = state.user.ints.includes(k);
+                  return `<button type="button" onclick="toggleInterest('${k}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition ${
+                    active ? "bg-rose-600 border-amber-300 text-white" : "bg-slate-950 border-slate-700 text-slate-400"
+                  }">${k}</button>`;
+                }).join("")}
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-bold text-amber-300 mb-1">3. Nombre de Avatar</label>
+              <input id="reg-avatar" type="text" value="${state.user.avatar}"
+                class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-rose-500" />
+            </div>
+
+            <button onclick="completeRegistration()" class="w-full upc-gradient text-white font-extrabold text-xs py-3 rounded-xl shadow-lg tracking-wide mt-1 pulse-ring">
+              START — REGISTRARSE Y ENTRAR
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleInterest(k) {
+      if (state.user.ints.includes(k)) {
+        state.user.ints = state.user.ints.filter(i => i !== k);
+      } else {
+        state.user.ints.push(k);
+      }
+      render();
+    }
+
+    function completeRegistration() {
+      state.user.email = document.getElementById("reg-email").value.trim() || state.user.email;
+      state.user.nombre = document.getElementById("reg-nombre").value.trim() || "Alex";
+      state.user.apellido = document.getElementById("reg-apellido").value.trim() || "Quispe";
+      state.user.sede = document.getElementById("reg-sede").value;
+      state.user.carrera = document.getElementById("reg-carrera").value;
+      state.user.avatar = document.getElementById("reg-avatar").value.trim() || "Gorra Roja";
+      state.screen = "main";
+      state.tab = "campus";
+      showToast(`¡Bienvenido al campus, ${state.user.avatar}!`);
+      render();
+    }
+
+    // --- TAB 1: CAMPUS (MAPA RPG + RETOS SMART) ---
+    function renderCampus() {
+      const modeSwitch = `
+        <div class="grid grid-cols-2 gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800">
+          <button onclick="state.campusMode='map';render()" class="py-1.5 rounded-lg text-xs font-bold transition ${
+            state.campusMode === "map" ? "upc-gradient text-white shadow" : "text-slate-400"
+          }"><i class="fa-solid fa-gamepad mr-1"></i>Mapa RPG</button>
+          <button onclick="state.campusMode='smart';render()" class="py-1.5 rounded-lg text-xs font-bold transition ${
+            state.campusMode === "smart" ? "upc-gradient text-white shadow" : "text-slate-400"
+          }"><i class="fa-solid fa-bullseye mr-1"></i>Retos SMART</button>
+        </div>
+      `;
+
+      if (state.campusMode === "smart") {
+        const userKeys = ["math", ...state.user.ints.map(i => INTERESES[i])].filter((v, i, a) => v && a.indexOf(v) === i);
+        return `
+          <div class="space-y-3">
+            ${modeSwitch}
+            <div class="glass-card p-3.5 rounded-2xl border-l-4 border-rose-500">
+              <h2 class="text-sm font-bold text-white">Misiones Personalizadas SMART</h2>
+              <p class="text-[11px] text-slate-400 mt-0.5">Basadas en tus intereses y funciones ejecutivas. (+250 EXP / +20 UPC Points)</p>
+            </div>
+            <div class="space-y-2.5">
+              ${userKeys.map(k => {
+                const c = CHALLENGES[k];
+                return `
+                  <div onclick="openChallenge('${k}')" class="glass-card p-3.5 rounded-2xl hover:border-rose-500/60 transition cursor-pointer">
+                    <div class="flex items-start gap-3">
+                      <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-rose-500/25 to-amber-500/20 border border-rose-500/30 text-rose-300 flex items-center justify-center text-xl shrink-0">
+                        ${c.e}
+                      </div>
+                      <div class="flex-1">
+                        <div class="flex justify-between items-center">
+                          <span class="text-[10px] font-bold text-sky-400 uppercase">${c.sk}</span>
+                          <span class="text-[11px] font-bold text-amber-400">+20 Pts</span>
+                        </div>
+                        <h3 class="text-sm font-bold text-white">${c.t}</h3>
+                        <p class="text-[11px] text-slate-400 mt-0.5">${c.smart}</p>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      // RPG Map Mode with HD Vector Buildings & Trees
+      let tilesHtml = "";
+      MAP_GRID.forEach((row, y) => {
+        [...row].forEach((cell, x) => {
+          const z = ZONES[cell];
+          if (z) {
+            const locked = state.lvl < z.min;
+            tilesHtml += `<div onclick="clickZone(${cell})" title="${z.n}" class="tile tile-z ${locked ? "lk" : ""} cursor-pointer">${zoneBuildingSvg(cell, locked)}</div>`;
+          } else if (cell === "T") {
+            tilesHtml += `<div class="tile tile-T"><svg viewBox="0 0 24 24" class="w-5 h-5"><circle cx="12" cy="10" r="7" fill="#15803d"/><circle cx="9" cy="8" r="3" fill="#22c55e" opacity="0.6"/><rect x="10.5" y="16" width="3" height="5" fill="#78350f"/></svg></div>`;
+          } else if (cell === "g" && (x + y) % 5 === 0) {
+            tilesHtml += `<div class="tile tile-g"><span class="text-[8px] opacity-60">🌿</span></div>`;
+          } else {
+            tilesHtml += `<div class="tile tile-${cell}"></div>`;
+          }
+        });
+      });
+
+      const npcsHtml = NPCS.map(n => `
+        <div class="entity" style="left:${(n.x * 100) / 12}%;top:${(n.y * 100) / 9}%">
+          <div class="bg-slate-950/75 rounded-full p-0.5 border border-amber-400/50 shadow text-xs">${n.e}</div>
+        </div>
+      `).join("");
+
+      const playerHtml = `
+        <div id="player-sprite" class="entity" style="left:${(state.pos[0] * 100) / 12}%;top:${(state.pos[1] * 100) / 9}%">
+          <div class="drop-shadow-[0_3px_4px_rgba(0,0,0,0.9)]">${heroSvg(28, state.user.heroVariant)}</div>
+        </div>
+      `;
+
+      return `
+        <div class="space-y-3">
+          ${modeSwitch}
+          <div class="rpg-map" id="rpg-map-box">
+            ${tilesHtml}
+            ${npcsHtml}
+            ${playerHtml}
+          </div>
+
+          <!-- Dialogue Box -->
+          <div class="bg-gradient-to-r from-amber-50 to-orange-50 text-slate-900 border-2 border-rose-600 rounded-2xl p-3 text-xs font-medium shadow-lg">
+            <div id="map-dialogue">${state.mapDialogue}</div>
+            <div id="map-actions" class="mt-2 flex gap-2"></div>
+          </div>
+
+          <!-- D-Pad & Action Button -->
+          <div class="flex items-center justify-between px-4 pt-1">
+            <div class="grid grid-cols-3 gap-1.5 w-32">
+              <span></span>
+              <button onclick="movePlayer(0,-1)" class="bg-slate-800 hover:bg-slate-700 active:bg-rose-600 border border-slate-700 text-white h-10 rounded-xl font-bold shadow">▲</button>
+              <span></span>
+              <button onclick="movePlayer(-1,0)" class="bg-slate-800 hover:bg-slate-700 active:bg-rose-600 border border-slate-700 text-white h-10 rounded-xl font-bold shadow">◀</button>
+              <button onclick="movePlayer(0,1)" class="bg-slate-800 hover:bg-slate-700 active:bg-rose-600 border border-slate-700 text-white h-10 rounded-xl font-bold shadow">▼</button>
+              <button onclick="movePlayer(1,0)" class="bg-slate-800 hover:bg-slate-700 active:bg-rose-600 border border-slate-700 text-white h-10 rounded-xl font-bold shadow">▶</button>
+            </div>
+
+            <div class="flex flex-col items-end gap-2">
+              <div class="bg-slate-900 border border-slate-800 px-2.5 py-1 rounded-full text-[11px] text-slate-300">
+                Cafecitos: <strong class="text-amber-300">☕ ${state.cafe}</strong>
+              </div>
+              <button onclick="interactMap()" class="upc-gradient text-white font-extrabold px-5 py-3 rounded-2xl shadow-lg text-xs border border-rose-400/40">
+                A • Interactuar
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function clickZone(zId) {
+      const z = ZONES[zId];
+      if (!z) return;
+      if (state.lvl < z.min) {
+        state.mapDialogue = `🔒 <b>${z.n}</b> se desbloquea en el Nivel ${z.min}. ¡Completa retos para subir de nivel!`;
+        render();
+        return;
+      }
+      openChallenge(z.k);
+    }
+
+    function movePlayer(dx, dy) {
+      if (state.screen !== "main" || state.tab !== "campus" || state.campusMode !== "map") return;
+      state.dir = [dx, dy];
+      const nx = state.pos[0] + dx;
+      const ny = state.pos[1] + dy;
+      const cell = (MAP_GRID[ny] || "")[nx];
+      if (!cell || cell === "T" || cell === "w" || NPCS.some(n => n.x === nx && n.y === ny)) {
+        interactMap();
+        return;
+      }
+      state.pos = [nx, ny];
+      const z = ZONES[cell];
+      if (z) {
+        if (state.lvl < z.min) {
+          state.mapDialogue = `🔒 <b>${z.n}</b> se abre en el Nivel ${z.min}.`;
+        } else {
+          state.mapDialogue = `${z.e} Estás frente a <b>${z.n}</b> (Nv. ${z.min}+). Pulsa <b>Entrar</b> para iniciar el reto.`;
+          render();
+          document.getElementById("map-actions").innerHTML = `<button onclick="openChallenge('${z.k}')" class="upc-gradient text-white px-3 py-1.5 rounded-lg text-[11px] font-bold shadow">Entrar al Reto</button>`;
+          return;
+        }
+      } else if (cell === "g" && Math.random() < 0.16) {
+        const wild = WILD_DISTRACTIONS[Math.floor(Math.random() * WILD_DISTRACTIONS.length)];
+        startBattle(wild, false, null);
+        return;
+      }
+      render();
+    }
+
+    function interactMap() {
+      if (state.activeNpc) {
+        state.npcStep++;
+        if (state.npcStep < state.activeNpc.t.length) {
+          state.mapDialogue = `<b>${state.activeNpc.n}:</b> ${state.activeNpc.t[state.npcStep]}`;
+          render();
+          return;
+        }
+        if (state.activeNpc.gift && !state.activeNpc.gifted) {
+          state.activeNpc.gifted = true;
+          state.cafe++;
+          showToast("¡Recibiste un cafecito ☕ para tus batallas!");
+        }
+        state.activeNpc = null;
+        state.mapDialogue = "¿A qué zona del campus quieres ir ahora?";
+        render();
+        return;
+      }
+      const tx = state.pos[0] + state.dir[0];
+      const ty = state.pos[1] + state.dir[1];
+      const npc = NPCS.find(n => n.x === tx && n.y === ty);
+      if (npc) {
+        state.activeNpc = npc;
+        state.npcStep = 0;
+        state.mapDialogue = `<b>${npc.n}:</b> ${npc.t[0]}`;
+        render();
+      } else {
+        showToast("Acércate a un personaje o edificio para interactuar.");
+      }
+    }
+
+    document.addEventListener("keydown", e => {
+      const keyMap = {
+        w: [0, -1], ArrowUp: [0, -1],
+        s: [0, 1], ArrowDown: [0, 1],
+        a: [-1, 0], ArrowLeft: [-1, 0],
+        d: [1, 0], ArrowRight: [1, 0]
+      };
+      if (keyMap[e.key] && state.screen === "main" && state.tab === "campus" && state.campusMode === "map") {
+        e.preventDefault();
+        movePlayer(...keyMap[e.key]);
+      } else if ((e.key === "Enter" || e.key.toLowerCase() === "z") && state.screen === "main" && state.tab === "campus" && state.campusMode === "map") {
+        interactMap();
+      }
+    });
+
+    // --- CHALLENGE EXECUTION & FOCUS TIMER ---
+    function openChallenge(key) {
+      if (state.dailyCompleted >= state.dailyLimit) {
+        showToast("¡Alcanzaste tu límite diario saludable (3/3)! Descansa hoy.");
+        return;
+      }
+      state.selectedChallengeKey = key;
+      state.mathEquation = key === "math" ? genEquation() : null;
+      state.timerSeconds = 1200;
+      state.timerRunning = false;
+      clearInterval(state.timerInterval);
+      state.screen = "challenge";
+      render();
+    }
+
+    function renderChallenge() {
+      const c = CHALLENGES[state.selectedChallengeKey];
+      const techniques = ["Práctica de Recuperación", "Práctica Espaciada", "Asociaciones Anteriores"];
+      const mins = Math.floor(state.timerSeconds / 60).toString().padStart(2, "0");
+      const secs = (state.timerSeconds % 60).toString().padStart(2, "0");
+
+      return `
+        <div class="space-y-3">
+          <button onclick="switchTab('campus')" class="text-xs text-slate-400 hover:text-white flex items-center gap-1">
+            <i class="fa-solid fa-arrow-left"></i> Volver al Campus
+          </button>
+
+          <div class="glass-card p-4 rounded-3xl space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-bold uppercase text-rose-400">Objetivo SMART • ${c.sk}</span>
+              <span class="text-xs font-bold text-amber-400">+250 EXP • +20 Pts</span>
+            </div>
+            <h2 class="text-base font-bold text-white">${c.e} ${c.t}</h2>
+            <p class="text-xs text-slate-300 bg-slate-950/70 p-2.5 rounded-xl border border-slate-800">${c.smart}</p>
+
+            ${state.mathEquation ? `
+              <div class="bg-amber-50 text-slate-900 font-extrabold text-center py-3 rounded-xl border-2 border-rose-600 text-base">
+                ${state.mathEquation}
+              </div>
+            ` : ""}
+
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-300 mb-1">Técnica de Estudio Activo:</label>
+              <div class="grid grid-cols-1 gap-1.5">
+                ${techniques.map(t => `
+                  <button onclick="state.selectedTechnique='${t}';render()" class="text-left px-3 py-2 rounded-xl text-xs border flex justify-between items-center ${
+                    state.selectedTechnique === t ? "bg-rose-500/15 border-rose-500 text-white font-semibold" : "bg-slate-950/60 border-slate-800 text-slate-400"
+                  }">
+                    <span>${t}</span>
+                    ${state.selectedTechnique === t ? '<i class="fa-solid fa-check-circle text-rose-400"></i>' : ""}
+                  </button>
+                `).join("")}
+              </div>
+            </div>
+
+            <!-- Focus Timer -->
+            <div class="bg-slate-950/80 p-3 rounded-2xl border border-slate-800 text-center space-y-2">
+              <div id="challenge-timer" class="text-2xl font-mono font-extrabold text-white">${mins}:${secs}</div>
+              <div class="flex justify-center gap-2">
+                <button onclick="toggleChallengeTimer()" class="px-3 py-1.5 rounded-lg text-xs font-bold ${state.timerRunning ? "bg-amber-500 text-slate-950" : "bg-slate-800 text-white"}">
+                  ${state.timerRunning ? "Pausar" : "Iniciar Enfoque"}
+                </button>
+                <button onclick="state.timerSeconds=3;toggleChallengeTimer()" class="px-2.5 py-1.5 rounded-lg text-xs bg-slate-800 text-slate-400">
+                  Demo 3s
+                </button>
+              </div>
+            </div>
+
+            <button onclick="goToCaptureFromChallenge()" class="w-full upc-gradient text-white font-bold text-xs py-3 rounded-xl shadow-lg">
+              Acepto el Desafío • Subir Evidencia <i class="fa-solid fa-camera ml-1"></i>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleChallengeTimer() {
+      if (state.timerRunning) {
+        clearInterval(state.timerInterval);
+        state.timerRunning = false;
+      } else {
+        state.timerRunning = true;
+        state.timerInterval = setInterval(() => {
+          if (state.timerSeconds > 0) {
+            state.timerSeconds--;
+            const el = document.getElementById("challenge-timer");
+            if (el) {
+              const m = Math.floor(state.timerSeconds / 60).toString().padStart(2, "0");
+              const s = (state.timerSeconds % 60).toString().padStart(2, "0");
+              el.innerText = `${m}:${s}`;
+            }
+          } else {
+            clearInterval(state.timerInterval);
+            state.timerRunning = false;
+            showToast("¡Tiempo completado! Ahora captura tu evidencia real.");
+            render();
+          }
+        }, 1000);
+      }
+      render();
+    }
+
+    function goToCaptureFromChallenge() {
+      clearInterval(state.timerInterval);
+      state.timerRunning = false;
+      const c = CHALLENGES[state.selectedChallengeKey];
+      state.photoDataUrl = null;
+      state.captureTask = {
+        isBoss: false,
+        title: c.t,
+        skill: c.sk,
+        desc: state.mathEquation ? `Resuelve ${state.mathEquation} y sube la foto de la hoja en blanco con el problema resuelto.` : c.txt,
+        reward: { exp: 250, pts: 20 }
+      };
+      state.screen = "capture";
+      render();
+    }
+
+    // --- TAB 2: BOSSES (MONSTRUOS JEFES SEMANALES) ---
+    function renderBosses() {
+      const isActive = i => ((i - (state.week - 12)) % 6 + 6) % 6 < 3;
+      return `
+        <div class="space-y-3">
+          <div class="glass-card p-3.5 rounded-2xl border-l-4 border-amber-400 flex justify-between items-center">
+            <div>
+              <h2 class="text-sm font-bold text-white">Bestiario de Jefes • Sem. ${state.week}</h2>
+              <p class="text-[11px] text-slate-400">Explota su debilidad para lograr Golpes Críticos x2.</p>
+            </div>
+            <button onclick="state.week++;showToast('Semana avanzada: nuevos monstruos activos');render()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] px-2.5 py-1.5 rounded-lg text-amber-300 font-bold">
+              Rotar Sem.
+            </button>
+          </div>
+
+          <div class="space-y-2.5">
+            ${BOSSES.map((b, i) => {
+              const active = isActive(i);
+              return `
+                <div class="glass-card p-3.5 rounded-2xl flex items-center justify-between gap-3 ${active ? "border-amber-400/40" : "opacity-50"}">
+                  <div class="flex items-center gap-3">
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-slate-900 to-slate-950 border border-slate-700/80 flex items-center justify-center shrink-0 p-1 shadow-inner">
+                      ${monsterSvg(b.sprite, 54)}
+                    </div>
+                    <div>
+                      <div class="flex items-center gap-1.5">
+                        <h3 class="text-xs font-bold text-white">${b.name}</h3>
+                        <span class="text-[10px] bg-rose-500/25 text-rose-300 px-1.5 py-0.5 rounded font-bold">Nv. ${b.lvl}</span>
+                      </div>
+                      <p class="text-[11px] text-amber-300 font-semibold">🎯 Débil a: ${b.skill}</p>
+                      <p class="text-[10px] text-slate-400 mt-0.5 line-clamp-2">${active ? b.desc : "Duerme en su guarida esta semana"}</p>
+                    </div>
+                  </div>
+                  ${active ? `
+                    <button onclick="challengeBoss(${i})" class="upc-gradient text-white text-xs font-bold px-3 py-2 rounded-xl shrink-0 shadow">
+                      Enfrentar
+                    </button>
+                  ` : ""}
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function challengeBoss(idx) {
+      const b = BOSSES[idx];
+      startBattle({
+        n: b.name,
+        type: `Monstruo Jefe • Nv. ${b.lvl}`,
+        weakness: b.skill,
+        maxHp: b.hp,
+        sprite: b.sprite,
+        cry: b.desc
+      }, true, idx);
+    }
+
+    // --- BATTLE SYSTEM (ESCENARIO ILUSTRADO + PARTÍCULAS + HABILIDADES + CRÍTICOS) ---
+    function startBattle(enemy, isBoss, bossIdx) {
+      const maxHp = enemy.maxHp || 100;
+      state.battle = {
+        enemy,
+        isBoss,
+        bossIdx,
+        eh: maxHp,
+        maxEh: maxHp,
+        ph: 100,
+        energy: 60,
+        shielded: false,
+        animState: "idle",
+        floatingDmg: null,
+        msg: `${enemy.cry} (🎯 Débil a ${enemy.weakness})`,
+        pendingSkill: null,
+        question: null
+      };
+      state.screen = "battle";
+      render();
+    }
+
+    function renderBattle() {
+      const b = state.battle;
+      const hpPct = Math.max(0, Math.round((b.eh / b.maxEh) * 100));
+      const spriteAnimClass = b.animState === "crit" ? "monster-crit" : b.animState === "hit" ? "monster-hit" : "monster-idle";
+
+      // Illustrated SVG Battle Backdrop (Boss Volcanic Citadel vs Campus Meadow)
+      const arenaBackdrop = b.isBoss ? `
+        <svg viewBox="0 0 360 240" preserveAspectRatio="none" class="absolute inset-0 w-full h-full pointer-events-none">
+          <defs>
+            <linearGradient id="bossSky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#1e1b4b"/><stop offset="55%" stop-color="#581c87"/><stop offset="100%" stop-color="#881337"/>
+            </linearGradient>
+          </defs>
+          <rect width="360" height="240" fill="url(#bossSky)"/>
+          <circle cx="285" cy="52" r="28" fill="#f43f5e" opacity="0.35"/>
+          <circle cx="285" cy="52" r="18" fill="#fda4af" opacity="0.5"/>
+          <polygon points="0,170 60,95 130,170" fill="#1e1b4b" opacity="0.7"/>
+          <polygon points="210,170 290,85 360,170" fill="#1e1b4b" opacity="0.8"/>
+          <rect x="0" y="165" width="360" height="75" fill="#0f172a"/>
+          <ellipse cx="275" cy="148" rx="68" ry="18" fill="#4c0519" stroke="#f43f5e" stroke-width="2"/>
+          <ellipse cx="75" cy="212" rx="64" ry="16" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+        </svg>
+      ` : `
+        <svg viewBox="0 0 360 240" preserveAspectRatio="none" class="absolute inset-0 w-full h-full pointer-events-none">
+          <defs>
+            <linearGradient id="wildSky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0369a1"/><stop offset="60%" stop-color="#0d9488"/><stop offset="100%" stop-color="#065f46"/>
+            </linearGradient>
+          </defs>
+          <rect width="360" height="240" fill="url(#wildSky)"/>
+          <circle cx="65" cy="45" r="22" fill="#fef08a" opacity="0.35"/>
+          <path d="M0 160 Q180 130 360 160 L360 240 L0 240 Z" fill="#064e3b"/>
+          <ellipse cx="275" cy="148" rx="64" ry="16" fill="#047857" stroke="#34d399" stroke-width="2"/>
+          <ellipse cx="75" cy="212" rx="60" ry="15" fill="#047857" stroke="#6ee7b7" stroke-width="1.5"/>
+        </svg>
+      `;
+
+      return `
+        <div class="space-y-2.5">
+          <div class="rounded-3xl overflow-hidden border-2 border-slate-700 p-3.5 relative h-64 flex flex-col justify-between shadow-2xl">
+            ${arenaBackdrop}
+
+            <!-- Twinkling Particles -->
+            <span class="sparkle-dot" style="top:20%;left:45%"></span>
+            <span class="sparkle-dot" style="top:35%;left:78%;animation-delay:0.7s"></span>
+            <span class="sparkle-dot" style="top:55%;left:25%;animation-delay:1.3s"></span>
+
+            <!-- Enemy HUD -->
+            <div class="bg-slate-950/90 backdrop-blur border border-slate-700 rounded-2xl p-2 w-60 z-10 shadow-lg">
+              <div class="flex justify-between items-center text-[11px] font-bold text-white">
+                <span>${b.enemy.n}</span>
+                <span class="text-rose-400">${b.eh}/${b.maxEh} HP</span>
+              </div>
+              <div class="flex justify-between items-center text-[9px] text-amber-300 mb-1">
+                <span>${b.enemy.type}</span>
+                <span class="bg-amber-500/20 border border-amber-400/30 px-1.5 rounded">🎯 ${b.enemy.weakness}</span>
+              </div>
+              <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+                <div class="bg-gradient-to-r from-rose-600 to-amber-400 h-full transition-all duration-300" style="width:${hpPct}%"></div>
+              </div>
+            </div>
+
+            <!-- Monster / Bug Sprite with Slash FX & Floating Damage -->
+            <div class="self-end pr-3 flex flex-col items-center relative z-10">
+              ${b.floatingDmg ? `
+                <div class="floating-dmg absolute -top-8 right-0 z-20 px-2.5 py-0.5 rounded-xl font-extrabold text-xs whitespace-nowrap shadow-xl ${
+                  b.floatingDmg.isCrit ? "bg-gradient-to-r from-amber-300 to-yellow-500 text-slate-950 border-2 border-white" : "bg-rose-600 text-white"
+                }">
+                  ${b.floatingDmg.text}
+                </div>
+                <svg viewBox="0 0 80 80" class="slash-fx absolute inset-0 w-24 h-24 pointer-events-none z-20">
+                  <path d="M10 70 L70 10" stroke="${b.floatingDmg.isCrit ? "#fde047" : "#f43f5e"}" stroke-width="6" stroke-linecap="round"/>
+                  <path d="M22 74 L74 22" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+                </svg>
+              ` : ""}
+              <div class="${spriteAnimClass} drop-shadow-[0_12px_12px_rgba(0,0,0,0.85)]">
+                ${monsterSvg(b.enemy.sprite, b.isBoss ? 92 : 78)}
+              </div>
+            </div>
+
+            <!-- Player HUD (HP + Energía EN) -->
+            <div class="flex items-end justify-between z-10">
+              <div class="relative player-idle drop-shadow-[0_8px_8px_rgba(0,0,0,0.85)]">
+                ${heroSvg(56, state.user.heroVariant)}
+                ${b.shielded ? `<div class="absolute -inset-1 rounded-full border-2 border-sky-400 bg-sky-400/20 animate-pulse" title="Escudo Zen Activo"></div>` : ""}
+              </div>
+              <div class="bg-slate-950/90 backdrop-blur border border-slate-700 rounded-2xl p-2 w-52 space-y-1 shadow-lg">
+                <div class="flex justify-between text-[10px] font-bold text-white">
+                  <span>${state.user.avatar} Nv.${state.lvl}</span>
+                  <span class="text-emerald-400">HP ${b.ph}%</span>
+                </div>
+                <div class="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                  <div class="bg-gradient-to-r from-emerald-500 to-lime-400 h-full transition-all duration-300" style="width:${b.ph}%"></div>
+                </div>
+                <div class="flex justify-between text-[10px] font-bold">
+                  <span class="text-sky-300">⚡ Energía Enfoque</span>
+                  <span class="text-sky-300">${b.energy}/100</span>
+                </div>
+                <div class="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                  <div class="bg-gradient-to-r from-sky-500 to-cyan-300 h-full transition-all duration-300" style="width:${b.energy}%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Battle Log -->
+          <div class="bg-gradient-to-r from-amber-50 to-orange-50 text-slate-900 border-2 border-rose-600 rounded-2xl p-2.5 text-xs font-semibold shadow">
+            ${b.msg}
+          </div>
+
+          <!-- Question Prompt OR Skill Deck -->
+          ${b.question ? `
+            <div class="space-y-1.5">
+              <div class="text-[10px] text-amber-300 font-bold px-1">
+                Ejecutando: ${b.pendingSkill.icon} ${b.pendingSkill.name} (${b.pendingSkill.type})
+              </div>
+              ${b.question.opts.map(opt => `
+                <button onclick="answerBattle(${opt[1]})" class="w-full text-left glass-card hover:border-amber-400 p-2.5 rounded-xl text-xs font-semibold text-white">
+                  ${opt[0]}
+                </button>
+              `).join("")}
+            </div>
+          ` : `
+            <div class="space-y-2">
+              <div class="grid grid-cols-2 gap-1.5">
+                ${BATTLE_SKILLS.map(sk => {
+                  const canAfford = b.energy >= sk.enCost;
+                  const isWeakness = sk.type === b.enemy.weakness;
+                  const totalCrit = Math.min(100, Math.round((getBaseCritRate() + sk.critBonus + (isWeakness ? 0.5 : 0)) * 100));
+                  return `
+                    <button onclick="selectBattleSkill('${sk.id}')" ${!canAfford ? "disabled" : ""} class="text-left p-2 rounded-xl border transition ${
+                      !canAfford
+                        ? "bg-slate-950/50 border-slate-800 opacity-45 cursor-not-allowed"
+                        : isWeakness
+                          ? "bg-gradient-to-br from-amber-500/25 to-rose-500/15 border-amber-400 hover:border-amber-300 shadow"
+                          : "glass-card hover:border-rose-500"
+                    }">
+                      <div class="flex justify-between items-center text-[11px] font-bold text-white">
+                        <span>${sk.icon} ${sk.name}</span>
+                        <span class="text-[9px] px-1.5 py-0.5 rounded ${sk.enCost === 0 ? "bg-emerald-500/20 text-emerald-300" : "bg-sky-500/20 text-sky-300"}">
+                          ${sk.enCost === 0 ? "+25 EN" : `-${sk.enCost} EN`}
+                        </span>
+                      </div>
+                      <div class="flex justify-between items-center text-[9px] mt-1">
+                        <span class="${isWeakness ? "text-amber-300 font-bold" : "text-slate-400"}">${isWeakness ? "🎯 DEBILIDAD" : sk.type}</span>
+                        <span class="text-rose-300 font-bold">CRIT ${totalCrit}%</span>
+                      </div>
+                    </button>
+                  `;
+                }).join("")}
+              </div>
+
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="useBattleCoffee()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs py-2 rounded-xl shadow">
+                  ☕ Café (${state.cafe}) • +HP/EN
+                </button>
+                <button onclick="fleeBattle()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs py-2 rounded-xl">
+                  🏃 Huir del Combate
+                </button>
+              </div>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function selectBattleSkill(skillId) {
+      const b = state.battle;
+      const sk = BATTLE_SKILLS.find(s => s.id === skillId);
+      if (!sk || b.energy < sk.enCost) return;
+
+      b.pendingSkill = sk;
+      b.animState = "idle";
+      b.floatingDmg = null;
+      const q = QUIZ_BATTLE[Math.floor(Math.random() * QUIZ_BATTLE.length)];
+      const opts = q[1].map((txt, idx) => [txt, idx === q[2]]).sort(() => Math.random() - 0.5);
+      b.msg = q[0];
+      b.question = { opts };
+      render();
+    }
+
+    function answerBattle(correct) {
+      const b = state.battle;
+      const sk = b.pendingSkill;
+      b.question = null;
+      b.pendingSkill = null;
+
+      if (correct) {
+        if (sk.isBasic) {
+          b.energy = Math.min(100, b.energy + 25);
+        } else {
+          b.energy = Math.max(0, b.energy - sk.enCost);
+        }
+
+        if (sk.healHp) {
+          b.ph = Math.min(100, b.ph + sk.healHp);
+        }
+        if (sk.shield) {
+          b.shielded = true;
+        }
+
+        const isWeakness = sk.type === b.enemy.weakness;
+        const critChance = getBaseCritRate() + sk.critBonus + (isWeakness ? 0.50 : 0);
+        const isCrit = Math.random() < critChance;
+
+        let dmg = sk.baseDmg;
+        if (isWeakness) dmg = Math.round(dmg * 1.25);
+        if (isCrit) {
+          dmg = Math.round(dmg * 1.85);
+          state.logros.add(6);
+        }
+
+        b.eh = Math.max(0, b.eh - dmg);
+        b.animState = isCrit ? "crit" : "hit";
+        b.floatingDmg = {
+          text: isCrit ? `💥 ¡CRÍTICO! -${dmg}` : `-${dmg} HP`,
+          isCrit
+        };
+
+        let logParts = [];
+        if (isCrit) logParts.push(`💥 ¡GOLPE CRÍTICO con ${sk.name}! (-${dmg} HP)`);
+        else logParts.push(`⚔️ Usaste ${sk.name} (-${dmg} HP).`);
+        if (isWeakness) logParts.push(`¡Explotaste su debilidad (${sk.type})!`);
+        if (sk.shield) logParts.push(`🛡️ Escudo Zen activo y +25% HP.`);
+        b.msg = logParts.join(" ");
+      } else {
+        b.animState = "idle";
+        b.floatingDmg = null;
+        if (b.shielded) {
+          b.shielded = false;
+          b.msg = `🛡️ ¡Tu Escudo Zen absorbió el contraataque de ${b.enemy.n}!`;
+        } else {
+          const enemyDmg = b.isBoss ? 30 : 22;
+          b.ph = Math.max(0, b.ph - enemyDmg);
+          b.msg = `❌ Fallaste la estrategia. ¡${b.enemy.n} contraataca (-${enemyDmg}% HP)!`;
+        }
+      }
+
+      if (b.eh <= 0) {
+        if (b.isBoss) {
+          state.logros.add(4);
+          const bossData = BOSSES[b.bossIdx];
+          showToast(`¡${b.enemy.n} derrotado! Ahora sube tu evidencia real.`);
+          state.photoDataUrl = null;
+          state.captureTask = {
+            isBoss: true,
+            title: `Jefe: ${bossData.name}`,
+            skill: bossData.skill,
+            desc: bossData.evidence,
+            reward: { exp: 400, pts: 50 }
+          };
+          state.screen = "capture";
+        } else {
+          grantRewards({ exp: 60, pts: 5 });
+          showToast(`¡${b.enemy.n} derrotado! +60 EXP y +5 UPC Points`);
+          state.screen = "main";
+          state.tab = "campus";
+        }
+      } else if (b.ph <= 0) {
+        showToast("Te quedaste sin energía. Descansa y recupera fuerzas.");
+        state.screen = "main";
+        state.tab = "campus";
+      }
+      render();
+    }
+
+    function useBattleCoffee() {
+      const b = state.battle;
+      b.animState = "idle";
+      b.floatingDmg = null;
+      if (state.cafe <= 0) {
+        b.msg = "No te quedan cafecitos. Visita la Cafetería UPC en el mapa.";
+      } else {
+        state.cafe--;
+        b.ph = Math.min(100, b.ph + 35);
+        b.energy = Math.min(100, b.energy + 50);
+        b.msg = "☕ Tomas un cafecito UPC: +35% HP y +50 Energía de Enfoque.";
+      }
+      render();
+    }
+
+    function fleeBattle() {
+      if (state.battle.isBoss) {
+        state.battle.msg = `¡${state.battle.enemy.n} bloquea la salida! No puedes huir de un Jefe.`;
+        render();
+        return;
+      }
+      showToast("Escapaste del bicho de distracción.");
+      state.screen = "main";
+      state.tab = "campus";
+      render();
+    }
+
+    // --- CAPTURE EVIDENCE SCREEN ---
+    function renderCapture() {
+      const t = state.captureTask;
+      return `
+        <div class="space-y-3">
+          <button onclick="switchTab('campus')" class="text-xs text-slate-400 hover:text-white flex items-center gap-1">
+            <i class="fa-solid fa-arrow-left"></i> Cancelar
+          </button>
+
+          <div class="glass-card p-4 rounded-3xl space-y-3 text-center">
+            <span class="text-[10px] font-bold uppercase px-2.5 py-1 rounded-full ${t.isBoss ? "bg-amber-500/20 text-amber-300" : "bg-rose-500/20 text-rose-300"}">
+              ${t.isBoss ? "Evidencia de Victoria contra Jefe" : "Captura de Evidencia Real"}
+            </span>
+            <h2 class="text-base font-bold text-white">${t.title}</h2>
+            <p class="text-[11px] text-sky-400">Habilidad: ${t.skill}</p>
+            <p class="text-xs text-slate-300">${t.desc}</p>
+
+            <div class="relative rounded-2xl overflow-hidden border-2 border-slate-700 bg-slate-950 h-48 flex items-center justify-center">
+              ${state.photoDataUrl ? `
+                <img src="${state.photoDataUrl}" alt="Evidencia" class="w-full h-full object-cover" />
+              ` : `
+                <div class="text-slate-500 space-y-1 p-4">
+                  <i class="fa-solid fa-camera text-3xl"></i>
+                  <p class="text-xs">Toma una foto real o usa la captura de prueba</p>
+                </div>
+              `}
+            </div>
+
+            <input id="file-capture" type="file" accept="image/*" capture="${state.facingMode}" hidden onchange="handleCaptureFile(this)" />
+
+            <div class="grid grid-cols-3 gap-2">
+              <button onclick="document.getElementById('file-capture').click()" class="bg-slate-800 hover:bg-slate-700 text-white py-2.5 rounded-xl text-xs font-bold">
+                <i class="fa-solid fa-camera mr-1"></i> Cámara
+              </button>
+              <button onclick="toggleCameraFacing()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 py-2.5 rounded-xl text-xs font-bold">
+                <i class="fa-solid fa-rotate mr-1"></i> Girar
+              </button>
+              <button onclick="simulateCapturePhoto()" class="bg-slate-800 hover:bg-slate-700 text-sky-400 py-2.5 rounded-xl text-xs font-bold">
+                <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Demo
+              </button>
+            </div>
+
+            <button onclick="submitEvidence()" ${!state.photoDataUrl ? "disabled" : ""} class="w-full py-3 rounded-xl text-xs font-bold transition ${
+              state.photoDataUrl ? "upc-gradient text-white shadow-lg pulse-ring" : "bg-slate-800 text-slate-500 cursor-not-allowed"
+            }">
+              Enviar Evidencia a Validación
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleCaptureFile(input) {
+      const f = input.files[0];
+      if (!f) return;
+      state.photoDataUrl = URL.createObjectURL(f);
+      render();
+    }
+
+    function toggleCameraFacing() {
+      state.facingMode = state.facingMode === "environment" ? "user" : "environment";
+      showToast(`Cámara: ${state.facingMode === "user" ? "Frontal" : "Trasera"}`);
+      render();
+    }
+
+    function simulateCapturePhoto() {
+      state.photoDataUrl = "https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=600&q=80";
+      showToast("Foto de evidencia cargada.");
+      render();
+    }
+
+    function submitEvidence() {
+      state.pendingValidations.push({
+        title: state.captureTask.title,
+        who: state.user.avatar,
+        photo: state.photoDataUrl,
+        reward: state.captureTask.reward
+      });
+      state.photoDataUrl = null;
+      showToast("¡Evidencia enviada! Revísala en el botón de Validadores arriba.");
+      state.screen = "main";
+      state.tab = "campus";
+      render();
+    }
+
+    // --- VALIDATOR PANEL ---
+    function openValidatorModal() {
+      state.screen = "validator";
+      render();
+    }
+
+    function renderValidator() {
+      return `
+        <div class="space-y-3">
+          <button onclick="switchTab('campus')" class="text-xs text-slate-400 hover:text-white flex items-center gap-1">
+            <i class="fa-solid fa-arrow-left"></i> Volver
+          </button>
+
+          <div class="glass-card p-3.5 rounded-2xl border-l-4 border-sky-400">
+            <h2 class="text-sm font-bold text-white">Panel de Validadores UPC</h2>
+            <p class="text-[11px] text-slate-400">Simula la aprobación de evidencias enviadas por estudiantes.</p>
+          </div>
+
+          ${state.pendingValidations.length === 0 ? `
+            <div class="glass-card p-6 rounded-2xl text-center text-xs text-slate-400">
+              No hay evidencias pendientes por revisar. Completa un reto o derrota un monstruo jefe para enviar una.
+            </div>
+          ` : state.pendingValidations.map((item, idx) => `
+            <div class="glass-card p-3.5 rounded-2xl space-y-2.5">
+              <div class="flex justify-between items-center">
+                <h3 class="text-xs font-bold text-white">${item.title}</h3>
+                <span class="text-[10px] text-amber-300">+${item.reward.exp} EXP • +${item.reward.pts} Pts</span>
+              </div>
+              <p class="text-[11px] text-slate-400">Estudiante: ${item.who}</p>
+              ${item.photo ? `<img src="${item.photo}" class="w-full h-36 object-cover rounded-xl border border-slate-700" />` : ""}
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="decideValidation(${idx}, true)" class="bg-emerald-600 hover:bg-emerald-500 text-white py-2 rounded-xl text-xs font-bold">
+                  Aprobar
+                </button>
+                <button onclick="decideValidation(${idx}, false)" class="bg-rose-600 hover:bg-rose-500 text-white py-2 rounded-xl text-xs font-bold">
+                  Rechazar
+                </button>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function grantRewards(rew) {
+      state.exp += rew.exp;
+      state.pts += rew.pts;
+      let leveledUp = false;
+      while (state.exp >= 1000) {
+        state.exp -= 1000;
+        state.lvl++;
+        leveledUp = true;
+      }
+      state.logros.add(1);
+      if (leveledUp) state.logros.add(2);
+      return leveledUp;
+    }
+
+    function decideValidation(idx, approved) {
+      const item = state.pendingValidations.splice(idx, 1)[0];
+      if (approved) {
+        const up = grantRewards(item.reward);
+        state.dailyCompleted = Math.min(state.dailyLimit, state.dailyCompleted + 1);
+        state.execSkills.autogestion = Math.min(100, state.execSkills.autogestion + 4);
+        state.execSkills.inhibicion = Math.min(100, state.execSkills.inhibicion + 3);
+        const dayIdx = (new Date().getDay() + 6) % 7;
+        state.weeklyStats[dayIdx].sessions++;
+        showToast(up ? `¡Aprobado! Subiste al Nivel ${state.lvl}` : `¡Evidencia aprobada! +${item.reward.exp} EXP y +${item.reward.pts} Pts`);
+      } else {
+        showToast("Evidencia rechazada. Inténtalo nuevamente.");
+      }
+      render();
+    }
+
+    // --- TAB 3: MIND (METACOGNICIÓN Y MEJORA PERSONAL) ---
+    function renderMind() {
+      const moods = [
+        { label: "Calmado", icon: "fa-spa", tip: "Ideal para lectura profunda y síntesis de conceptos." },
+        { label: "Enfocado", icon: "fa-bolt", tip: "Aprovecha tu energía para enfrentar a los monstruos jefes." },
+        { label: "Saturado", icon: "fa-battery-quarter", tip: "Haz una pausa de 5 min lejos de pantallas antes de continuar." }
+      ];
+      const currentMoodObj = moods.find(m => m.label === state.mood) || moods[1];
+      const baseCritPct = Math.round(getBaseCritRate() * 100);
+
+      return `
+        <div class="space-y-4">
+          <div class="glass-card p-3.5 rounded-2xl border-l-4 border-purple-400">
+            <h2 class="text-sm font-bold text-white">Metacognición y Mejora Personal</h2>
+            <p class="text-[11px] text-slate-400">Tu Autoconciencia aumenta tu Probabilidad Base de Crítico (<strong class="text-amber-300">+${baseCritPct}% CRIT</strong>).</p>
+          </div>
+
+          <!-- Emotional Check-in -->
+          <div class="glass-card p-3.5 rounded-2xl space-y-2.5">
+            <h3 class="text-xs font-bold text-white">Check-in Emocional</h3>
+            <div class="grid grid-cols-3 gap-2">
+              ${moods.map(m => `
+                <button onclick="state.mood='${m.label}';render()" class="p-2 rounded-xl border text-center transition ${
+                  state.mood === m.label ? "bg-purple-500/20 border-purple-400 text-white" : "bg-slate-950/60 border-slate-800 text-slate-400"
+                }">
+                  <i class="fa-solid ${m.icon} text-sm mb-1 block"></i>
+                  <span class="text-[11px] font-semibold">${m.label}</span>
+                </button>
+              `).join("")}
+            </div>
+            <p class="text-[11px] text-purple-200 bg-purple-500/10 border border-purple-500/20 p-2.5 rounded-xl">
+              <i class="fa-solid fa-lightbulb text-amber-400 mr-1"></i> ${currentMoodObj.tip}
+            </p>
+          </div>
+
+          <!-- Executive Functions -->
+          <div class="glass-card p-3.5 rounded-2xl space-y-2.5">
+            <h3 class="text-xs font-bold text-white">Funciones Ejecutivas</h3>
+            ${[
+              ["Autogestión y Planificación", state.execSkills.autogestion, "bg-rose-500"],
+              ["Autoconciencia Metacognitiva (+CRIT)", state.execSkills.autoconciencia, "bg-purple-500"],
+              ["Control Inhibitorio (Anti-distracción)", state.execSkills.inhibicion, "bg-emerald-500"],
+              ["Liderazgo Colaborativo", state.execSkills.liderazgo, "bg-amber-400"]
+            ].map(sk => `
+              <div>
+                <div class="flex justify-between text-[11px] mb-1">
+                  <span class="text-slate-300">${sk[0]}</span>
+                  <span class="font-bold text-white">${sk[1]}%</span>
+                </div>
+                <div class="w-full bg-slate-950 h-2 rounded-full overflow-hidden">
+                  <div class="${sk[2]} h-full transition-all" style="width:${sk[1]}%"></div>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+
+          <!-- Reflection Journal -->
+          <div class="glass-card p-3.5 rounded-2xl space-y-2.5">
+            <div class="flex justify-between items-center">
+              <h3 class="text-xs font-bold text-white">Bitácora de Reflexión</h3>
+              <span class="text-[10px] bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded-full font-bold">+15 Pts • +CRIT</span>
+            </div>
+            <input id="ref-learned" type="text" placeholder="¿Qué estrategia me funcionó mejor hoy?"
+              class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-purple-400" />
+            <input id="ref-improve" type="text" placeholder="¿Qué bicho de distracción evitaré en mi próxima sesión?"
+              class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-purple-400" />
+            <button onclick="saveReflection()" class="w-full bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs py-2.5 rounded-xl">
+              Guardar Reflexión y Ganar +15 Pts
+            </button>
+
+            <div class="space-y-2 pt-1">
+              ${state.reflections.map(r => `
+                <div class="bg-slate-950/70 p-2.5 rounded-xl border border-slate-800 text-[11px]">
+                  <span class="text-purple-400 font-bold">${r.date}:</span>
+                  <p class="text-slate-300 mt-0.5">• ${r.learned}</p>
+                  <p class="text-slate-400">• Mejora: ${r.improve}</p>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function saveReflection() {
+      const l = document.getElementById("ref-learned").value.trim();
+      const imp = document.getElementById("ref-improve").value.trim();
+      if (!l || !imp) {
+        showToast("Completa ambos campos de reflexión para registrar tu avance.");
+        return;
+      }
+      state.reflections.unshift({ date: "Reciente", learned: l, improve: imp });
+      state.pts += 15;
+      state.execSkills.autoconciencia = Math.min(100, state.execSkills.autoconciencia + 5);
+      state.logros.add(3);
+      showToast("¡Reflexión guardada! +15 UPC Points y +5% Autoconciencia (+CRIT).");
+      render();
+    }
+
+    // --- TAB 4: PROGRESS (ESTADÍSTICAS Y LOGROS) ---
+    function renderProgress() {
+      const maxSess = Math.max(3, ...state.weeklyStats.map(s => s.sessions));
+      return `
+        <div class="space-y-4">
+          <div class="grid grid-cols-3 gap-2">
+            <div class="glass-card p-3 rounded-2xl text-center">
+              <span class="text-[10px] text-slate-400 block">Racha</span>
+              <span class="text-base font-extrabold text-amber-400">4 días</span>
+            </div>
+            <div class="glass-card p-3 rounded-2xl text-center">
+              <span class="text-[10px] text-slate-400 block">Enfoque</span>
+              <span class="text-base font-extrabold text-sky-400">6.5 hrs</span>
+            </div>
+            <div class="glass-card p-3 rounded-2xl text-center">
+              <span class="text-[10px] text-slate-400 block">Logros</span>
+              <span class="text-base font-extrabold text-emerald-400">${state.logros.size}/8</span>
+            </div>
+          </div>
+
+          <!-- Weekly Chart -->
+          <div class="glass-card p-3.5 rounded-2xl">
+            <h3 class="text-xs font-bold text-white mb-3">Sesiones Saludables de la Semana</h3>
+            <div class="flex items-end justify-between h-24 gap-2 px-1">
+              ${state.weeklyStats.map(d => {
+                const hPct = Math.round((d.sessions / maxSess) * 100);
+                return `
+                  <div class="flex-1 flex flex-col items-center gap-1">
+                    <span class="text-[10px] text-slate-400">${d.sessions}</span>
+                    <div class="w-full bg-slate-950 rounded-t-lg h-16 flex items-end overflow-hidden">
+                      <div class="w-full upc-gradient rounded-t-lg transition-all" style="height:${hPct}%"></div>
+                    </div>
+                    <span class="text-[10px] font-bold text-slate-300">${d.day}</span>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+
+          <!-- Achievements -->
+          <div class="space-y-2">
+            <h3 class="text-xs font-bold text-white px-1">Insignias y Logros Desbloqueados</h3>
+            ${LOGROS_LIST.map(lg => {
+              const unlocked = state.logros.has(lg.id);
+              return `
+                <div class="glass-card p-3 rounded-2xl flex items-center gap-3 ${unlocked ? "border-amber-400/40" : "opacity-45"}">
+                  <div class="w-10 h-10 rounded-xl flex items-center justify-center text-base shrink-0 ${
+                    unlocked ? "bg-amber-500/20 text-amber-400" : "bg-slate-800 text-slate-500"
+                  }">
+                    <i class="fa-solid ${unlocked ? lg.icon : "fa-lock"}"></i>
+                  </div>
+                  <div>
+                    <h4 class="text-xs font-bold text-white">${lg.title}</h4>
+                    <p class="text-[11px] text-slate-400">${lg.desc}</p>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    // --- TAB 5: STORE & BACKPACK ---
+    function renderStore() {
+      return `
+        <div class="space-y-4">
+          <div class="glass-card p-3.5 rounded-2xl border-l-4 border-amber-400 flex justify-between items-center">
+            <div>
+              <h2 class="text-sm font-bold text-white">Tienda Oficial UPC</h2>
+              <p class="text-[11px] text-slate-400">Canjea tus UPC Points por beneficios reales.</p>
+            </div>
+            <div class="bg-amber-500/20 px-3 py-1.5 rounded-xl text-xs font-extrabold text-amber-300">
+              ${state.pts} Pts
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            ${SHOP_ITEMS.map((item, i) => {
+              const canBuy = state.pts >= item[1];
+              return `
+                <div class="glass-card p-3 rounded-2xl flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-300 flex items-center justify-center text-lg shrink-0">
+                      ${item[2]}
+                    </div>
+                    <div>
+                      <h3 class="text-xs font-bold text-white">${item[0]}</h3>
+                      <p class="text-[10px] text-slate-400">${item[3]}</p>
+                    </div>
+                  </div>
+                  <button onclick="redeemShopItem(${i})" ${!canBuy ? "disabled" : ""} class="px-3 py-2 rounded-xl text-xs font-bold shrink-0 ${
+                    canBuy ? "bg-amber-500 hover:bg-amber-400 text-slate-950" : "bg-slate-800 text-slate-500"
+                  }">
+                    ${item[1]} Pts
+                  </button>
+                </div>
+              `;
+            }).join("")}
+          </div>
+
+          <!-- Backpack / Redeemed -->
+          <div class="glass-card p-3.5 rounded-2xl space-y-2">
+            <h3 class="text-xs font-bold text-white"><i class="fa-solid fa-suitcase text-rose-400 mr-1.5"></i>Mi Mochila de Canjes (${state.bag.length})</h3>
+            ${state.bag.length === 0 ? `
+              <p class="text-[11px] text-slate-400">Aún no has canjeado recompensas.</p>
+            ` : state.bag.map(b => `
+              <div class="bg-slate-950/70 p-2.5 rounded-xl border border-emerald-500/30 flex justify-between items-center text-xs">
+                <span class="text-white font-semibold">${b.name}</span>
+                <span class="font-mono text-[10px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded">${b.code}</span>
+              </div>
+            `).join("")}
+          </div>
+
+          <button onclick="state.screen='login';render()" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold py-2.5 rounded-xl">
+            <i class="fa-solid fa-right-from-bracket mr-1"></i> Cerrar Sesión / Editar Perfil
+          </button>
+        </div>
+      `;
+    }
+
+    function redeemShopItem(idx) {
+      const item = SHOP_ITEMS[idx];
+      if (state.pts < item[1]) return;
+      state.pts -= item[1];
+      const code = `UPC-${Math.floor(1000 + Math.random() * 9000)}`;
+      state.bag.unshift({ name: `${item[2]} ${item[0]}`, code });
+      state.logros.add(5);
+      showToast(`¡Canjeado! Código QR: ${code}`);
+      render();
+    }
+
+    // --- MASTER RENDER ---
+    function render() {
+      updateHUD();
+      const container = document.getElementById("app-content");
+      if (state.screen === "login") container.innerHTML = renderLogin();
+      else if (state.screen === "challenge") container.innerHTML = renderChallenge();
+      else if (state.screen === "capture") container.innerHTML = renderCapture();
+      else if (state.screen === "battle") container.innerHTML = renderBattle();
+      else if (state.screen === "validator") container.innerHTML = renderValidator();
+      else {
+        if (state.tab === "campus") container.innerHTML = renderCampus();
+        else if (state.tab === "bosses") container.innerHTML = renderBosses();
+        else if (state.tab === "mind") container.innerHTML = renderMind();
+        else if (state.tab === "progress") container.innerHTML = renderProgress();
+        else if (state.tab === "store") container.innerHTML = renderStore();
+      }
+    }
+
+    // Boot
+    render();
+  </script>
+</body>
+</html>
